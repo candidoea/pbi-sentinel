@@ -1,0 +1,98 @@
+{
+  "model": {
+    "discourageImplicitMeasures": true,
+    "annotations": [
+      { "name": "__PBI_TimeIntelligenceEnabled", "value": "0" }
+    ],
+    "expressions": [
+      { "name": "Server",       "expression": "\"CorporateSqlServer\"" },
+      { "name": "Database",     "expression": "\"CorporateDatabase\"" },
+      { "name": "PeriodMonths", "expression": "6" },
+      { "name": "RangeStart",   "expression": "2024-01-01" },
+      { "name": "RangeEnd",     "expression": "2024-12-31" }
+    ],
+    "roles": [
+      {
+        "name": "RLS_Padrao",
+        "tablePermissions": [
+          {
+            "name": "RlsUserRoles",
+            "filterExpression": "[login_id] = USERNAME()"
+          }
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "name": "RlsUserRoles",
+        "partitions": [
+          {
+            "name": "RlsUserRoles",
+            "source": {
+              "expression": "PowerPlatform.Dataflows(null){[entity=\"RlsUserRoles\",version=\"\"]}[Data]"
+            }
+          }
+        ],
+        "measures": [],
+        "columns": []
+      },
+      {
+        "name": "dimCompanyDate",
+        "isDateTable": true,
+        "annotations": [
+          { "name": "__PBI_TemporalBaseColumn", "value": "Data" }
+        ],
+        "partitions": [
+          {
+            "name": "dimCompanyDate",
+            "source": {
+              "expression": "PowerPlatform.Dataflows(null){[entity=\"dimCompanyDate\",version=\"\"]}[Data]"
+            }
+          }
+        ],
+        "measures": [],
+        "columns": []
+      },
+      {
+        "name": "factVendas",
+        "refreshPolicy": {
+          "rollingWindowGranularity": "month",
+          "rollingWindowPeriods": 6
+        },
+        "partitions": [
+          {
+            "name": "factVendas",
+            "source": {
+              "expression": [
+                "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED",
+                "SELECT * FROM [CorporateDatabase].[dbo].[factVendas]",
+                "WHERE DataVenda >= RangeStart AND DataVenda < RangeEnd"
+              ],
+              "expression_raw": "Sql.Database(Server, Database, [MultiSubnetFailover=true, CreateNavigationProperties=false])"
+            }
+          }
+        ],
+        "measures": [],
+        "columns": []
+      },
+      {
+        "name": "_Medidas",
+        "partitions": [
+          {
+            "name": "_Medidas",
+            "source": {
+              "expression": ""
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Vendas",
+            "expression": "SUMX(factVendas, factVendas[valor])"
+          }
+        ],
+        "columns": []
+      }
+    ]
+  }
+}

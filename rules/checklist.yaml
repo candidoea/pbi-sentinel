@@ -1,0 +1,226 @@
+﻿# Fonte de verdade das regras do PBI-Auditor v0.8.0
+# severity: BLOCKER | WARNING
+# method: json_parse | regex_m | regex_dax | file_count | file_read | llm | deterministic
+
+rules:
+  - id: P01
+    description: "Parâmetro Server deve ser 'CorporateSqlServer'"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL expressions
+
+  - id: P02
+    description: "Parâmetro Database deve ser 'CorporateDatabase'"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL expressions
+
+  - id: P03
+    description: "Parâmetro PeriodMonths ou PeriodYears (numérico) deve existir"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL expressions
+
+  - id: P04
+    description: "RangeStart e RangeEnd devem existir se há tabela fato/histórica"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL expressions
+
+  - id: R01
+    description: "DF - RlsUserRoles deve ser importado"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL expressions
+
+  - id: R02
+    description: "Pelo menos uma role RLS deve existir"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL roles
+
+  - id: R03
+    description: "FilterExpression de RLS deve usar USERNAME()"
+    severity: BLOCKER
+    method: regex_dax
+    source_file: model.bim / TMDL roles
+
+  - id: D01
+    description: "Dimensões corporativas devem vir de Dataflows, não SQL direto"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL tables
+
+  - id: D02
+    description: "Sem mescla Dataflow + SQL na mesma partition"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL tables
+
+  - id: D03
+    description: "Dimensão de data deve ser dimCompanyDate do dataflow corporativo"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL tables
+
+  - id: D04
+    description: "Dimensão de data marcada como tabela de datas no modelo"
+    severity: WARNING
+    method: json_parse
+    source_file: model.bim / TMDL tables
+
+  - id: S01
+    description: "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED no início do SQL"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL refreshPolicy.sourceExpression
+
+  - id: S02
+    description: "MultiSubnetFailover=true nas conexões CorporateSqlServer"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL refreshPolicy.sourceExpression
+
+  - id: S03
+    description: "CreateNavigationProperties=false nas consultas MSSQL"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL refreshPolicy.sourceExpression
+
+  - id: S04
+    description: "SQL sem CTE, tabelas temporárias ou procedures"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL refreshPolicy.sourceExpression
+
+  - id: S05
+    description: "Sem DirectQuery como modo de armazenamento"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL tables
+
+  - id: S06
+    description: "RangeStart e RangeEnd usados com >= e < no SQL ou DateTime.ToText no M"
+    severity: BLOCKER
+    method: regex_m
+    source_file: model.bim / TMDL refreshPolicy.sourceExpression
+
+  - id: I01
+    description: "Atualização incremental habilitada em tabelas fato"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL refreshPolicy
+
+  - id: M01
+    description: "Medidas apenas em tabelas dedicadas (não em tabelas de dados)"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL tables
+
+  - id: M02
+    description: "Tabelas de medidas são blank query (Table.FromRows + Binary.Decompress ou vazia)"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL tables
+
+  - id: M03
+    description: "Sem colunas calculadas em DAX"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL tables
+
+  - id: M04
+    description: "Sem tabelas calculadas em DAX"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL tables
+
+  - id: M05
+    description: "DISTINCTCOUNT em relação 1:N deve usar COUNTROWS na dimensão"
+    severity: WARNING
+    method: llm
+    source_file: model.bim / TMDL tables.measures
+
+  - id: C01
+    description: "Q&A (P&R) desabilitado no modelo"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL model.tmdl
+
+  - id: C02
+    description: "Detecção automática de relacionamentos desabilitada"
+    severity: WARNING
+    method: json_parse
+    source_file: model.bim / TMDL model.tmdl
+
+  - id: C03
+    description: "Auto date/time desabilitado"
+    severity: BLOCKER
+    method: json_parse
+    source_file: model.bim / TMDL model.tmdl
+
+  - id: C04
+    description: "Exportação de dados desabilitada (exportDataMode)"
+    severity: BLOCKER
+    method: json_parse
+    source_file: .Report/definition/report.json
+
+  - id: V01
+    description: "Painel de filtros oculto (outspacePane.visible = false)"
+    severity: BLOCKER
+    method: json_parse
+    source_file: .Report/definition/report.json
+
+  - id: V02
+    description: "Páginas em modo FitToWidth"
+    severity: WARNING
+    method: json_parse
+    source_file: .Report/definition/pages/*/page.json
+
+  - id: V03
+    description: "Máximo 10 visuais visíveis por página (exclui isHidden=true)"
+    severity: WARNING
+    method: file_count
+    source_path: .Report/definition/pages/*/visuals/*/visual.json
+
+  - id: V04
+    description: "Slicers visíveis sem header ativo (botão limpar filtros)"
+    severity: WARNING
+    method: deterministic
+    source_file: .Report/definition/pages/*/visuals/*/visual.json
+
+  - id: V05
+    description: "Label de data de atualização presente (medida DAX ou visual)"
+    severity: WARNING
+    method: deterministic
+    source_file: model.bim / visual.json
+
+  - id: V06
+    description: "Glossário disponível como página do relatório"
+    severity: WARNING
+    method: deterministic
+    source_file: .Report/definition/pages/*/page.json
+
+  - id: G01
+    description: ".gitignore contém as linhas obrigatórias do Power BI"
+    severity: BLOCKER
+    method: file_read
+    source_file: .gitignore
+
+  - id: G02
+    description: "Nomenclatura do projeto segue 'Nome Cliente - Nome Relatório'"
+    severity: WARNING
+    method: regex_m
+    source_file: __project_root__ (.pbip filename)
+
+    - id: M06
+    description: "Medidas sem referência em visuais ou expressões DAX"
+    severity: WARNING
+    method: deterministic
+    source_file: model.bim / visual.json
+
+  - id: C05
+    description: "Proporção de colunas utilizadas deve ser superior a 90%"
+    severity: WARNING
+    method: deterministic
+    source_file: model.bim / visual.json

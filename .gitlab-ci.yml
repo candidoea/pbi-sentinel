@@ -1,0 +1,24 @@
+image: python:3.11
+
+stages:
+  - lint
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip/
+
+lint:
+  stage: lint
+  script:
+    - pip install -e ".[dev]"
+    - ruff check pbi_auditor/ tests/
+
+test:
+  stage: test
+  script:
+    - pip install -e ".[dev]"
+    - pytest tests/ -v --cov=pbi_auditor --tb=short

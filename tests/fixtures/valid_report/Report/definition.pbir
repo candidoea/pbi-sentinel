@@ -1,0 +1,16 @@
+{
+  "reportSettings": {
+    "filterPaneEnabled": false,
+    "exportDataMode": "disabled"
+  },
+  "sections": [
+    {
+      "displayName": "Página Principal",
+      "displayOption": "FitToWidth"
+    },
+    {
+      "displayName": "Glossário",
+      "displayOption": "FitToWidth"
+    }
+  ]
+}

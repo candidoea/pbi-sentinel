@@ -1,0 +1,13 @@
+# pbi-auditor — regras de exclusão
+__pycache__/
+*.py[cod]
+.venv/
+.env
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+output/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

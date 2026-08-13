@@ -1,0 +1,166 @@
+<svg width="100%" viewBox="0 0 680 1020" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Fluxo do processo PBI-Auditor</title>
+  <desc>Fluxograma completo do processo de auditoria automatizada de projetos Power BI, da solicitação de deploy até a emissão do parecer final.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; }
+      .th  { font-size: 14px; font-weight: 500; fill: #1a1a1a; }
+      .ts  { font-size: 12px; fill: #555; }
+      .arr { stroke: #888; stroke-width: 1.5; fill: none; }
+      .c-gray   rect { fill: #F1EFE8; stroke: #888780; }
+      .c-purple rect { fill: #EEEDFE; stroke: #534AB7; }
+      .c-teal   rect { fill: #E1F5EE; stroke: #0F6E56; }
+      .c-blue   rect { fill: #E6F1FB; stroke: #185FA5; }
+      .c-amber  rect { fill: #FAEEDA; stroke: #854F0B; }
+      .c-red    rect { fill: #FCEBEB; stroke: #A32D2D; }
+      .c-purple .th { fill: #3C3489; }
+      .c-purple .ts { fill: #534AB7; }
+      .c-teal   .th { fill: #085041; }
+      .c-teal   .ts { fill: #0F6E56; }
+      .c-blue   .th { fill: #0C447C; }
+      .c-blue   .ts { fill: #185FA5; }
+      .c-amber  .th { fill: #633806; }
+      .c-amber  .ts { fill: #854F0B; }
+      .c-red    .th { fill: #791F1F; }
+      .c-red    .ts { fill: #A32D2D; }
+    </style>
+  </defs>
+
+  <!-- START -->
+  <g class="c-gray">
+    <rect x="255" y="30" width="170" height="40" rx="20" stroke-width="0.5"/>
+    <text class="th" x="340" y="50" text-anchor="middle" dominant-baseline="central">Solicitação de deploy</text>
+  </g>
+  <line x1="340" y1="70" x2="340" y2="100" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- 1 -->
+  <g class="c-purple">
+    <rect x="210" y="100" width="260" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="120" text-anchor="middle" dominant-baseline="central">Clonar branch main</text>
+    <text class="ts" x="340" y="138" text-anchor="middle" dominant-baseline="central">GitLab — branch main obrigatória</text>
+  </g>
+  <line x1="340" y1="152" x2="340" y2="182" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- 2 -->
+  <g class="c-purple">
+    <rect x="210" y="182" width="260" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="202" text-anchor="middle" dominant-baseline="central">MetadataParser</text>
+    <text class="ts" x="340" y="220" text-anchor="middle" dominant-baseline="central">model.bim · definition.pbir · visuals</text>
+  </g>
+  <line x1="340" y1="234" x2="340" y2="264" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Decision 1 -->
+  <g class="c-amber">
+    <rect x="210" y="264" width="260" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="284" text-anchor="middle" dominant-baseline="central">Arquivos .pbip encontrados?</text>
+    <text class="ts" x="340" y="302" text-anchor="middle" dominant-baseline="central">model.bim · definition.pbir</text>
+  </g>
+  <line x1="210" y1="290" x2="130" y2="290" class="arr" marker-end="url(#arrow)"/>
+  <text class="ts" x="168" y="283" text-anchor="middle">Não</text>
+  <g class="c-red">
+    <rect x="44" y="264" width="86" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="87" y="284" text-anchor="middle" dominant-baseline="central">Erro</text>
+    <text class="ts" x="87" y="302" text-anchor="middle" dominant-baseline="central">Estrutura inválida</text>
+  </g>
+  <line x1="340" y1="316" x2="340" y2="346" class="arr" marker-end="url(#arrow)"/>
+  <text class="ts" x="352" y="334">Sim</text>
+
+  <!-- Parallel validators container -->
+  <rect x="44" y="346" width="592" height="180" rx="12" fill="none" stroke-dasharray="6 4" stroke-width="0.5" stroke="#aaa"/>
+  <text class="ts" x="56" y="362" dominant-baseline="central">Validadores em paralelo</text>
+
+  <g class="c-teal">
+    <rect x="60" y="372" width="170" height="130" rx="8" stroke-width="0.5"/>
+    <text class="th" x="145" y="398" text-anchor="middle" dominant-baseline="central">Validador Python</text>
+    <text class="ts" x="145" y="418" text-anchor="middle" dominant-baseline="central">P01–P04 Parâmetros</text>
+    <text class="ts" x="145" y="436" text-anchor="middle" dominant-baseline="central">R01–R03 RLS</text>
+    <text class="ts" x="145" y="454" text-anchor="middle" dominant-baseline="central">S01–S06 SQL</text>
+    <text class="ts" x="145" y="472" text-anchor="middle" dominant-baseline="central">M01–M04 · C01–C04</text>
+    <text class="ts" x="145" y="490" text-anchor="middle" dominant-baseline="central">G01–G02 · I01</text>
+  </g>
+
+  <g class="c-blue">
+    <rect x="255" y="372" width="170" height="130" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="398" text-anchor="middle" dominant-baseline="central">SchemaChecker</text>
+    <text class="ts" x="340" y="418" text-anchor="middle" dominant-baseline="central">D01–D04 Dataflows</text>
+    <text class="ts" x="340" y="436" text-anchor="middle" dominant-baseline="central">V01–V03 Visuais</text>
+    <text class="ts" x="340" y="454" text-anchor="middle" dominant-baseline="central">Relações 1:N</text>
+    <text class="ts" x="340" y="472" text-anchor="middle" dominant-baseline="central">Medidas · tabelas</text>
+    <text class="ts" x="340" y="490" text-anchor="middle" dominant-baseline="central">definition.pbir</text>
+  </g>
+
+  <g class="c-amber">
+    <rect x="450" y="372" width="170" height="130" rx="8" stroke-width="0.5"/>
+    <text class="th" x="535" y="398" text-anchor="middle" dominant-baseline="central">Ollama LLM</text>
+    <text class="ts" x="535" y="418" text-anchor="middle" dominant-baseline="central">M05 DISTINCTCOUNT</text>
+    <text class="ts" x="535" y="436" text-anchor="middle" dominant-baseline="central">V04 Slicers</text>
+    <text class="ts" x="535" y="454" text-anchor="middle" dominant-baseline="central">V05 Label data</text>
+    <text class="ts" x="535" y="472" text-anchor="middle" dominant-baseline="central">V06 Glossário</text>
+    <text class="ts" x="535" y="490" text-anchor="middle" dominant-baseline="central">Confiança >= 80%</text>
+  </g>
+
+  <line x1="145" y1="502" x2="260" y2="556" class="arr" marker-end="url(#arrow)"/>
+  <line x1="340" y1="502" x2="340" y2="556" class="arr" marker-end="url(#arrow)"/>
+  <line x1="535" y1="502" x2="420" y2="556" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Aggregator -->
+  <g class="c-purple">
+    <rect x="210" y="556" width="260" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="576" text-anchor="middle" dominant-baseline="central">ResultAggregator</text>
+    <text class="ts" x="340" y="594" text-anchor="middle" dominant-baseline="central">Atende · Não Atende · Aviso · N/A</text>
+  </g>
+  <line x1="340" y1="608" x2="340" y2="638" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Decision 2 -->
+  <g class="c-amber">
+    <rect x="210" y="638" width="260" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="658" text-anchor="middle" dominant-baseline="central">Algum item BLOCKER falhou?</text>
+    <text class="ts" x="340" y="676" text-anchor="middle" dominant-baseline="central">status = NAO_ATENDE</text>
+  </g>
+  <line x1="470" y1="664" x2="560" y2="664" class="arr" marker-end="url(#arrow)"/>
+  <text class="ts" x="513" y="657" text-anchor="middle">Sim</text>
+  <g class="c-red">
+    <rect x="560" y="638" width="96" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="608" y="658" text-anchor="middle" dominant-baseline="central">Resultado</text>
+    <text class="ts" x="608" y="676" text-anchor="middle" dominant-baseline="central">REPROVADO</text>
+  </g>
+  <line x1="340" y1="690" x2="340" y2="720" class="arr" marker-end="url(#arrow)"/>
+  <text class="ts" x="352" y="708">Não</text>
+  <g class="c-teal">
+    <rect x="210" y="720" width="260" height="44" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="742" text-anchor="middle" dominant-baseline="central">Resultado: APROVADO</text>
+  </g>
+
+  <path d="M608 690 L608 780 L470 780" fill="none" stroke="#888" stroke-width="1" marker-end="url(#arrow)"/>
+  <line x1="340" y1="764" x2="340" y2="800" class="arr" marker-end="url(#arrow)"/>
+
+  <!-- Reporter -->
+  <g class="c-teal">
+    <rect x="210" y="800" width="260" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="820" text-anchor="middle" dominant-baseline="central">Reporter</text>
+    <text class="ts" x="340" y="838" text-anchor="middle" dominant-baseline="central">PARECER_DEPLOY.md · pbi_auditor_report.json</text>
+  </g>
+  <line x1="300" y1="852" x2="210" y2="900" class="arr" marker-end="url(#arrow)"/>
+  <line x1="380" y1="852" x2="470" y2="900" class="arr" marker-end="url(#arrow)"/>
+
+  <g class="c-gray">
+    <rect x="80" y="900" width="200" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="180" y="920" text-anchor="middle" dominant-baseline="central">PARECER_DEPLOY.md</text>
+    <text class="ts" x="180" y="938" text-anchor="middle" dominant-baseline="central">Checklist legível para analista</text>
+  </g>
+  <g class="c-gray">
+    <rect x="400" y="900" width="200" height="52" rx="8" stroke-width="0.5"/>
+    <text class="th" x="500" y="920" text-anchor="middle" dominant-baseline="central">pbi_auditor_report.json</text>
+    <text class="ts" x="500" y="938" text-anchor="middle" dominant-baseline="central">Exit code · integração CI/CD</text>
+  </g>
+
+  <line x1="180" y1="952" x2="270" y2="980" class="arr" marker-end="url(#arrow)"/>
+  <line x1="500" y1="952" x2="410" y2="980" class="arr" marker-end="url(#arrow)"/>
+  <g class="c-gray">
+    <rect x="255" y="970" width="170" height="40" rx="20" stroke-width="0.5"/>
+    <text class="th" x="340" y="990" text-anchor="middle" dominant-baseline="central">Fim do processo</text>
+  </g>
+</svg>
